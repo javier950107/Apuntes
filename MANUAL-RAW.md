@@ -115,7 +115,7 @@ ssh root@sea.htb
 cambiar password de root
 leer flag
 
-credencial obtenida: usuario `javier`, password `[REDACTED]` (valor dictado en voz, no persistido)
+credencial obtenida: usuario `<usuario>`, password `[REDACTED]` (valor dictado en voz, no persistido)
 
 ---
 
