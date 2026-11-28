@@ -1247,7 +1247,8 @@ Recon (nmap/whatweb)
 - **Windows/AD:** `crackmapexec` (§7.1), `smbmap` (§7.1), `gpp-decrypt` (§7.2), `rpcclient` (§7.3), `GetNPUsers`/`kerbrute` (§7.4), `GetUserSPNs`+`john` (§7.5), `psexec.py` (§7.6)
 - **Túneles:** `ssh -L` (§5.1)
 - **Writeups:** §6.1–§6.4
-```# 9. Teclado — layout ES (CTF)
+```
+# 9. Teclado — layout ES (CTF)
 
 > Referencia general de pentest. No es específica de una máquina ("a limpiar").
 
