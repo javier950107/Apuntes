@@ -1247,3 +1247,5 @@ Recon (nmap/whatweb)
 - **Túneles:** `ssh -L` (§5.1)
 - **Writeups:** §6.1–§6.4
 ```
+
+<!-- sync-ok: 2026-11-28 | hermes-push-verified -->
