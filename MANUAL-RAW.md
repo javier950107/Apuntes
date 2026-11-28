@@ -1,4 +1,4 @@
-# Manual RAW — notas crudas (voz-a-texto)
+# Apuntes (crudo)
 
 > Archivo de referencia: lo que <usuario> fue mandando por voz-a-texto, **SIN enriquecer
 > ni corregir** por el agente. Los errores de transcripción se conservan a propósito.
