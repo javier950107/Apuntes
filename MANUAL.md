@@ -21,6 +21,7 @@ máquinas y pasa las notas en crudo; el agente las enriquece y documenta.
    - 1.4 [Gobuster — fuerza bruta de directorios (+ vhost/subdominios)](#14-gobuster)
    - 1.5 [SearchSploit — buscar exploits](#15-searchsploit--buscar-exploits)
    - 1.6 [OS fingerprinting con ping (TTL)](#16-os-fingerprinting-con-ping-ttl)
+   - 1.7 [Detectar firewall activo (puertos filtered / TTL variable)](#17-detectar-firewall-activo-puertos-filtered--ttl-variable)
 2. [Enumeración post-explotación](#2-enumeración-post-explotación)
    - 2.1 [Enumeración básica de Linux](#21-enumeración-básica-de-linux)
    - 2.2 [Cheatsheet CLI — grep -i / bat / base64](#22-cheatsheet-cli)
@@ -306,6 +307,46 @@ ping -n 1 <IP>
 - Para confirmar usa `nmap -O <IP>` (OS detection real) o el fingerprinting de servicios.
 - En CTF/Homelab: útil para decidir rápido si atacas con tooling de Windows
   (Impacket, evil-winrm) o de Linux (LinPEAS, bash).
+
+---
+
+## 1.7 Detectar firewall activo (puertos filtered / TTL variable)
+
+**Qué es:** durante la fase de reconocimiento (ver §1.1), hay dos síntomas
+prácticos que sugieren que hay un **firewall / packet filter / IDS** activo
+delante del objetivo. Detectarlos a tiempo ayuda a ajustar la velocidad del
+escaneo y a elegir técnicas de evasión en vez de machacar contra el filtro.
+
+**1) Muchos puertos como `filtered` en nmap.** Cuando Nmap reporta una
+proporción alta de puertos `filtered` (frente a `open`/`closed`), significa que
+los paquetes se están **descartando silenciosamente (drop)**: no hubo respuesta
+ni SYN/ACK ni RST. Un host sin firewall suele contestar `closed` (RST claro) en
+los puertos que no escucha; un "muro" de `filtered` apunta a filtrado activo en
+el medio.
+```bash
+nmap -p- -sS --min-rate 5000 --open -vvv -n -Pn <ip>
+```
+Si ves la mayoría de puertos `filtered`, sospecha de firewall. Para confirmar si
+el filtrado es simétrico puedes comparar un escaneo SYN (`-sS`) con uno ACK
+(`-sA`): el sondeo ACK interpela el estado de la conexión y suele revelar las
+reglas del firewall (los puertos filtrados por regla de estado responden distinto
+a SYN y a ACK).
+
+**2) TTL errático entre pings consecutivos a la misma IP.** El TTL debería ser
+estable para un mismo destino (ver §1.6: Linux ~64, Windows ~128). Si en pings
+seguidos a la misma IP el TTL salta de forma errática (p.ej. `63 → 128 → 64`),
+algo está **reescribiendo o manipulando** el paquete en el camino — típico de
+firewalls *stateful*, NAT o balanceadores que tocan el TTL.
+```bash
+for i in 1 2 3 4 5; do ping -c 1 <IP> | grep -oP 'ttl=\K[0-9]+'; done
+```
+Un mismo destino debería devolver siempre el mismo TTL; una variación grande
+entre muestras indica un dispositivo intermedio que altera el paquete.
+
+> ⚠️ Ambas son *pistas*, no certezas. El TTL también puede variar por rutas
+> distintas (ECMP), por NAT o simplemente por pérdida de paquetes. Confirma
+> siempre con `nmap -O` (OS detection) y escaneos direccionales antes de
+> concluir que hay firewall.
 
 ---
 
