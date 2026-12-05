@@ -317,3 +317,6 @@ crackmapexec smb <ip-dominio> -u "<usuario>" -p "<pass>" --ntds vss y podemos lo
 ====================================================
 se detecta si el puerto del winrm esta activo para poder hacer uso de alguno de los servicios usando evil-winrm
 evil-winrm -u 'SVC_SQLservice' -p <pass> -t 192.168.94.136
+
+================================
+nota (htb): ub apartado de htb donde se vulnero una maquina de ftp. se escaneo el puerto y se obtuvo la tecnologia. se conecta con ub usuario anonimo que acepta por defecto htb sin contraseña. se obtiene el archivo con gente y de ahi se obtiene la bandera.

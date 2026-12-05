@@ -42,6 +42,7 @@ máquinas y pasa las notas en crudo; el agente las enriquece y documenta.
    - 6.2 [Alert (HTB) — estrategia sxc](#62-alert-htb--estrategia-sxc)
    - 6.3 [XSS → os.system RCE → SUID bash](#63-xss--osystem-rce--suid-bash)
    - 6.4 [Sea (HTB) — dashboard root RCE](#64-sea-htb--dashboard-root-rce)
+   - 6.5 [FTP anónimo (HTB) — flag desde archivo](#65-ftp-anónimo-htb--flag-desde-archivo)
 7. [Windows / Active Directory](#7-windows--active-directory)
    - 7.1 [Enumeración SMB](#71-enumeración-smb-escaneo-de-máquinas-windows)
    - 7.2 [Group Policy Preferences](#72-group-policy-preferences-groupxml--gpp-decrypt)
@@ -965,6 +966,23 @@ como root y ejecuta comandos del sistema**. Encadenando fuzzing → inyección d
   tocar el password.
 
 ---
+
+### 6.5 FTP anónimo (HTB) — flag desde archivo
+
+**Resumen:** máquina HTB con servicio **FTP vulnerable**. El acceso anónimo (que HTB habilita por defecto, sin contraseña) permite descargar un archivo que contiene la bandera.
+
+**Pasos:**
+1. **Escaneo de puertos:** se identifica el servicio FTP abierto y se obtiene la tecnología/banner del servicio.
+2. **Conexión anónima:** HTB acepta login `anonymous` sin contraseña por defecto.
+   ```
+   ftp <IP>
+   Name: anonymous
+   Password: anonymous   # o vacío
+   ```
+3. **Descarga del archivo:** dentro del FTP se encuentra un archivo (referido como "gente") que se transfiere al equipo local.
+4. **Obtención de la bandera:** la flag se obtiene a partir de ese archivo.
+
+> Nota: el archivo con "gente" es el pivote del reto; revisarlo entrega la flag.
 
 # 7. Windows / Active Directory
 
