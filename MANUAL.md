@@ -20,6 +20,7 @@ máquinas y pasa las notas en crudo; el agente las enriquece y documenta.
    - 1.3 [Wfuzz — fuzzing de rutas web](#13-wfuzz--fuzzing-de-rutas-web)
    - 1.4 [Gobuster — fuerza bruta de directorios (+ vhost/subdominios)](#14-gobuster)
    - 1.5 [SearchSploit — buscar exploits](#15-searchsploit--buscar-exploits)
+   - 1.6 [OS fingerprinting con ping (TTL)](#16-os-fingerprinting-con-ping-ttl)
 2. [Enumeración post-explotación](#2-enumeración-post-explotación)
    - 2.1 [Enumeración básica de Linux](#21-enumeración-básica-de-linux)
    - 2.2 [Cheatsheet CLI — grep -i / bat / base64](#22-cheatsheet-cli)
@@ -267,6 +268,44 @@ searchsploit Flask
 
 **Cuándo usarlo:** fase de explotación, ya con servicio+versión, buscar exploit
 conocido. Verifica siempre la versión exacta y lee el código antes de ejecutar nada.
+
+---
+
+## 1.6 OS fingerprinting con ping (TTL)
+
+**Qué es:** forma rápida de adivinar si la máquina objetivo es **Linux o Windows**
+solo mandando un `ping`, sin herramientas extra. Se basa en el **TTL** (*Time To Live*)
+del paquete ICMP de respuesta: cada SO arranca con un TTL base y se va restando 1 por
+cada router (hop) en el camino; al responder, el TTL que ves en tu lado delata el SO
+de origen.
+
+**Valores típicos (TTL en la respuesta):**
+- **~64** → Linux / Unix (base 64).
+- **~128** → Windows (base 128).
+- **~255** → equipos de red (routers/switches, Cisco, etc.).
+
+**Comando (Linux/Mac):**
+```bash
+ping -c 1 <IP>
+```
+Mira la línea `ttl=` en la respuesta, p.ej. `64 bytes from <IP>: icmp_seq=1 ttl=128 time=12.3 ms`.
+
+**En Windows (PowerShell/cmd):**
+```cmd
+ping -n 1 <IP>
+```
+
+**Lectura rápida:**
+- `ttl=128` → casi seguro Windows.
+- `ttl=63` / `ttl=64` → casi seguro Linux (63 = base 64 menos 1 hop de por medio).
+
+**Caveats (importante):**
+- El TTL puede verse reducido por firewalls, NAT o routers en el trayecto, así que es
+  una **pista, no una certeza** (Linux a 1 hop puede verse como 63).
+- Varios SO permiten cambiar el TTL base, y algunos firewalls lo reescriben.
+- Para confirmar usa `nmap -O <IP>` (OS detection real) o el fingerprinting de servicios.
+- En CTF/Homelab: útil para decidir rápido si atacas con tooling de Windows
+  (Impacket, evil-winrm) o de Linux (LinPEAS, bash).
 
 ---
 

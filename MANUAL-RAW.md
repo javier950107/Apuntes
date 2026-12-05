@@ -320,3 +320,5 @@ evil-winrm -u 'SVC_SQLservice' -p <pass> -t 192.168.94.136
 
 ================================
 nota (htb): ub apartado de htb donde se vulnero una maquina de ftp. se escaneo el puerto y se obtuvo la tecnologia. se conecta con ub usuario anonimo que acepta por defecto htb sin contraseña. se obtiene el archivo con gente y de ahi se obtiene la bandera.
+
+nota (recon): para saber si la maquina es linux o windows se manda un ping y se ve el ttl de la respuesta. windows ttl 128, linux ttl 64 (y routers ~255). el ttl se va restando por cada salto en el camino asi que es solo una pista, no certeza. para confirmar usar nmap -O
