@@ -487,3 +487,7 @@ esto hace que se ejecuten comandos como administrador
 ## PayloadsAllTheThings — nota cruda
 
 hola en este repo hay cosas que nos ayuden https://github.com/swisskyrepo/payloadsallthethings , agregalo a notas de ciberseguridad
+
+## /proc cmdline — nota cruda
+
+para poder inspeccionar en la maquina se puede hacer un /proc/<num-random>/cmdline y se puedne obtener procesos que tengan el puerto abierto para poder buscar exploits . eso tambien va para los apuntes

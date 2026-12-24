@@ -27,6 +27,7 @@ máquinas y pasa las notas en crudo; el agente las enriquece y documenta.
    - 2.1 [Enumeración básica de Linux](#21-enumeración-básica-de-linux)
    - 2.2 [Cheatsheet CLI — grep -i / bat / base64](#22-cheatsheet-cli)
    - 2.3 [Escalada: sudo + node + path traversal → SUID bash](#23-escalada-sudo-node)
+   - 2.4 [Enumerar procesos y puertos con proc](#24-enumerar-procesos-y-puertos-con-proc)
 3. [Acceso / Transferencia / Cracking](#3-acceso--transferencia--cracking)
    - 3.1 [Servidor HTTP con Python](#31-servidor-http-con-python)
    - 3.2 [Listener con Netcat + reverse shell](#32-listener-con-netcat--reverse-shell)
@@ -74,7 +75,6 @@ máquinas y pasa las notas en crudo; el agente las enriquece y documenta.
 *recon / explotacion / escalamiento* — atajo por fase del pentest. Para cada técnica, el writeup real donde se usó.
 El índice granular por herramienta está en [§10](#10-índice-por-técnica-y-herramienta); el flujo lineal en [§8](#8-flujo-típico-cadena-de-herramientas).
 
-##
 **Recursos externos**: [§11](#11-recursos-y-cheatsheets-externos) — PayloadsAllTheThings (payloads web por vulnerabilidad), InternalAllTheThings (AD/internal) y CVE Exploits.
 
 # 1. Reconocimiento
@@ -112,6 +112,7 @@ El índice granular por herramienta está en [§10](#10-índice-por-técnica-y-h
 - **DirtyPipe (CVE-2022-0847)**: compilar con `gcc` en /tmp → [§6.8](#68-antique-htb--snmp--telnet--dirtypipe--chisel--cups)
 - **Montar sda2** (Docker → root) → [§6.1](#61-escalada-a-root-vía-docker-y-montar-sda2)
 - Básicos: `sudo -l`, enumeración Linux → [§2.1](#21-enumeración-básica-de-linux), [§2.3](#23-escalada-sudo-node)
+- **Enumerar procesos/puertos con `/proc`** → [§2.4](#24-enumerar-procesos-y-puertos-con-proc)
 
 **Windows**
 - **SeImpersonatePrivilege + JuicyPotato** (`JP.exe -t * -l ...`) → [§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate)
@@ -555,6 +556,71 @@ filtro. Desde node (root) escribes el SUID en bash y escalas.
 - Ante `(ALL) /usr/bin/node /ruta/*.js`, piensa en path traversal para ejecutar tu `.js`.
 - SUID bash (`chmod u+s /bin/bash` + `bash -p`) es la privesc clásica desde RCE como root.
 - Siempre correr `sudo -l` tras la shell inicial (§2.1).
+
+---
+
+## 2.4 Enumerar procesos y puertos con proc
+
+Tras la shell inicial, `/proc` deja ver qué proceso está detrás de cada puerto abierto sin
+instalar nada: identificas el binario/servicio, sacas su versión y saltas a `searchsploit`
+o a la búsqueda de CVE ([§1.5](#15-searchsploit--buscar-exploits),
+[§11.2](#112-qué-carpeta-usar-según-la-fase)).
+
+### Leer la línea de comandos de un proceso
+`/proc/<PID>/cmdline` trae los argumentos **separados por NUL**, no por espacios:
+
+```bash
+tr '\0' ' ' < /proc/1234/cmdline; echo
+xargs -0 echo < /proc/1234/cmdline
+```
+
+Barrer todos los PIDs:
+
+```bash
+for p in /proc/[0-9]*; do printf '%s: ' "${p##*/}"; tr '\0' ' ' < "$p/cmdline" 2>/dev/null; echo; done
+```
+
+Otros archivos del mismo PID que complementan:
+
+```bash
+readlink -f /proc/<PID>/exe         # binario real que corre
+readlink -f /proc/<PID>/cwd         # directorio de trabajo
+tr '\0' '\n' < /proc/<PID>/environ  # entorno (a veces credenciales, ver §6.7)
+ls -l /proc/<PID>/fd/               # descriptores; sockets como socket:[inode]
+grep -E 'Uid|Name' /proc/<PID>/status # con qué usuario corre
+```
+
+### Cruzar PID con puerto
+`cmdline` por sí solo no dice el puerto; se cruza con:
+
+```bash
+ss -tulnp                # muestra users:(("nginx",pid=1234,fd=6))
+netstat -tulnp           # clasico (netstat -nat aparece en §6.8)
+lsof -i -P -n
+fuser -n tcp 8080
+```
+
+Si no hay `ss`/`lsof`, se resuelve por inode: el `socket:[inode]` de `/proc/<PID>/fd/`
+contra el campo inode de `/proc/net/tcp` (y `tcp6`, `udp`).
+
+### Del servicio al exploit
+1. `ss -tulnp` o `/proc/<PID>/cmdline` → nombre del servicio y ruta del binario.
+2. Versión: `<binario> --version`, `dpkg -l | grep <servicio>`, banners con `curl`/`nc`.
+3. `searchsploit <servicio> <version>` ([§1.5](#15-searchsploit--buscar-exploits)) o
+   buscar CVE ([§11.2](#112-qué-carpeta-usar-según-la-fase)) → Exploit-DB,
+   nuclei templates, Metasploit.
+4. Antes de compilar, confirmar kernel/arquitectura con `uname -a` ([§6.7](#67-analytics-ewpt--docker-fingerprinting--fuzzing--proxies)).
+
+**Caveats / OPSEC**
+- `/proc` solo muestra los PIDs de tu **PID namespace**: dentro de un contenedor ves
+  unicamente los procesos del contenedor ([§6.7](#67-analytics-ewpt--docker-fingerprinting--fuzzing--proxies)),
+  no los del host.
+- Montajes con `hidepid=1/2` o permisos restrictivos limitan que `cmdline` ajenos leas;
+  los de tu propio usuario siempre son legibles.
+- `cmdline` puede estar vacio en kernel threads o si el proceso reescribio `argv[0]`
+  (`prctl`): ahi manda `/proc/<PID>/exe` y `/proc/<PID>/status`.
+- Es enumeracion pasiva de archivos locales: no genera trafico de red, util cuando un
+  escaneo activo (`nmap`) seria ruidoso.
 
 ---
 
@@ -1820,6 +1886,7 @@ showkey -a              # en consola pura
 - **`whoami /priv`** (Windows): [§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate)
 - **`uname -a`** (kernel/SO → exploit): [§6.7](#67-analytics-ewpt--docker-fingerprinting--fuzzing--proxies)
 - **`netstat -nat`**: [§6.8](#68-antique-htb--snmp--telnet--dirtypipe--chisel--cups)
+- **`/proc/<PID>/cmdline` + `ss -tulnp`** (proceso ↔ puerto → exploits): [§2.4](#24-enumerar-procesos-y-puertos-con-proc)
 - **`hostname` / `ip a` / `env`**: [§6.7](#67-analytics-ewpt--docker-fingerprinting--fuzzing--proxies)
 
 ### 10.6 Escalada de privilegios (Linux)
