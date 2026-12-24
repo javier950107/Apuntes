@@ -65,6 +65,7 @@ máquinas y pasa las notas en crudo; el agente las enriquece y documenta.
 8. [Flujo típico (cadena de herramientas)](#8-flujo-típico-cadena-de-herramientas)
 9. [Teclado — layout ES (CTF)](#9-teclado--layout-es-ctf)
 10. [Índice por técnica y herramienta](#10-índice-por-técnica-y-herramienta)
+11. [Recursos y cheatsheets externos](#11-recursos-y-cheatsheets-externos)
 
 ---
 
@@ -73,7 +74,10 @@ máquinas y pasa las notas en crudo; el agente las enriquece y documenta.
 *recon / explotacion / escalamiento* — atajo por fase del pentest. Para cada técnica, el writeup real donde se usó.
 El índice granular por herramienta está en [§10](#10-índice-por-técnica-y-herramienta); el flujo lineal en [§8](#8-flujo-típico-cadena-de-herramientas).
 
-### 1. Reconocimiento
+##
+**Recursos externos**: [§11](#11-recursos-y-cheatsheets-externos) — PayloadsAllTheThings (payloads web por vulnerabilidad), InternalAllTheThings (AD/internal) y CVE Exploits.
+
+# 1. Reconocimiento
 - **Escaneo de puertos / servicios**: `nmap` (`--script http-enum`, `-sU` UDP top-ports) → [§6.6](#66-admirer-htb--adminer--pythonpath-hijack--suid-bash), [§6.8](#68-antique-htb--snmp--telnet--dirtypipe--chisel--cups)
 - **Buscar exploits conocidos**: `searchsploit` → [§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate)
 - **Fuzzing de subdominios / vhost**: `wfuzz -H "Host: FUZZ.<dominio>"` → [§6.7](#67-analytics-ewpt--docker-fingerprinting--fuzzing--proxies)
@@ -1849,4 +1853,69 @@ showkey -a              # en consola pura
 ### 10.11 Windows (general)
 - **`cd C:\`, `dir /r /s user.txt`** (buscar flag): [§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate)
 - Active Directory completo: [§7](#7-windows--active-directory) (§7.1–§7.11)
+
+
+## 11. Recursos y cheatsheets externos
+
+> Referencias de consulta: solo equipos/redes propias o laboratorios autorizados.
+> Complementan los índices [§0](#clasificacion-por-fase) (por fase) y
+> [§10](#10-índice-por-técnica-y-herramienta) (por herramienta).
+
+### 11.1 PayloadsAllTheThings (swisskyrepo)
+- **Repo**: https://github.com/swisskyrepo/PayloadsAllTheThings
+- **Versión web**: https://swisskyrepo.github.io/PayloadsAllTheThings/
+- **Qué es**: lista de payloads y bypasses para **Web Application Security**, organizada
+  por vulnerabilidad (una carpeta por tema). Cada carpeta trae `README.md` (descripción +
+  cómo explotarla + varios payloads), `Intruder/` (listas para Burp Intruder), `Images/` y
+  `Files/`. Plantilla para capítulos nuevos: `_template_vuln`.
+- **Repos hermanos** de la familia *AllTheThings*: **InternalAllTheThings** (Active
+  Directory e Internal Pentest Cheatsheets) y **HardwareAllTheThings** (hardware/IoT).
+
+### 11.2 Qué carpeta usar según la fase
+
+**Reconocimiento** ([§0](#clasificacion-por-fase), [§1](#1-reconocimiento))
+- `Methodology and Resources`, `Virtual Hosts` (→ fuzzing vhost con wfuzz,
+  [§6.7](#67-analytics-ewpt--docker-fingerprinting--fuzzing--proxies)), `Hidden Parameters`,
+  `API Key Leaks`, `Insecure Source Code Management`, `Insecure Management Interface`,
+  `Insecure Direct Object References`, `Insecure Randomness`, `DNS Rebinding`.
+
+**Explotación** ([§4](#4-explotación-web))
+- `Command Injection` → inyección de comandos ([§4.1](#41-inyección-de-comandos-command-injection))
+  y reverse shells ([§6.8](#68-antique-htb--snmp--telnet--dirtypipe--chisel--cups))
+- `NoSQL Injection` → login Node.js ([§4.3](#43-nosql-injection-login-nodejs))
+- `XSS Injection` → XSS → `os.system` RCE ([§6.3](#63-xss--osystem-rce--suid-bash))
+- `Directory Traversal`, `File Inclusion`, `Client Side Path Traversal` → path traversal
+  ([§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate))
+- `Upload Insecure Files` → subida del `shell.jsp` en ColdFusion ([§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate))
+- Otros: `SQL Injection`, `Server Side Template Injection`, `Server Side Request Forgery`,
+  `XXE Injection`, `XSLT Injection`, `XPATH Injection`, `LDAP Injection`, `GraphQL Injection`,
+  `Insecure Deserialization`, `JSON Web Token`, `OAuth Misconfiguration`, `SAML Injection`,
+  `Request Smuggling`, `CRLF Injection`, `Prototype Pollution`, `CSV Injection`, `Zip Slip`,
+  `Web Cache Deception`, `Race Condition`, `Business Logic Errors`, `CORS Misconfiguration`.
+
+**Escalamiento / CVE** ([§0](#clasificacion-por-fase))
+- `CVE Exploits`: resumen de los CVEs grandes de los últimos 15 años + herramientas
+  (Trickest CVE repo, Nuclei templates, Metasploit Framework, cvedetails.com). Cubre
+  EternalBlue (CVE-2017-0144), Apache Struts 2 (CVE-2017-5638), Drupalgeddon 2
+  (CVE-2018-7600), BlueKeep (CVE-2019-0708), Citrix ADC (CVE-2019-19781), Heartbleed
+  (CVE-2014-0160), Shellshock (CVE-2014-6271) y React2Shell (CVE-2025-55182, CVSS 10.0).
+- Patrón que ya usamos: `uname -a` → identificar versión/kernel → buscar CVE y exploit
+  ([§6.7](#67-analytics-ewpt--docker-fingerprinting--fuzzing--proxies)) → p. ej. DirtyPipe
+  CVE-2022-0847 ([§6.8](#68-antique-htb--snmp--telnet--dirtypipe--chisel--cups)).
+  Metasploit / `msfvenom` aparece en [§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate).
+
+**Windows / Active Directory** ([§7](#7-windows--active-directory))
+- El repo hermano **InternalAllTheThings** es el equivalente para pentest interno / AD
+  (GPP → [§7.2](#72-group-policy-preferences-groupxml--gpp-decrypt), Kerberoasting →
+  [§7.5](#75-kerberoasting-getuserspns--john), pivoting, etc.).
+- De PayloadsAllTheThings aplican también `Java RMI` e `Insecure Deserialization`.
+
+### 11.3 Cómo usarlo en una máquina
+1. Identifica la fase y la tecnología ([§0](#clasificacion-por-fase),
+   [§8](#8-flujo-típico-cadena-de-herramientas)).
+2. Busca la carpeta del repo por nombre de vulnerabilidad o servicio.
+3. En su `README.md` están descripción y payloads; `Intruder/` trae las wordlists para
+   Burp ([§4.2](#42-burp-suite--foxyproxy)).
+4. Contrasta con el writeup propio (§6.x) donde ya se usó esa técnica en una máquina real:
+   el repo da el catálogo de payloads, tus apuntes dan el contexto de cuándo funcionó.
 
