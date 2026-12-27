@@ -14,19 +14,19 @@ máquinas y pasa las notas en crudo; el agente las enriquece y documenta.
 
 ## Índice
 
-0. [Clasificacion por fase](#clasificacion-por-fase)
+0. [Maquinas (writeups)](#maquinas-writeups)
 1. [Reconocimiento](#1-reconocimiento)
    - 1.1 [Nmap — escaneo de puertos](#11-nmap--escaneo-de-puertos)
    - 1.2 [WhatWeb — fingerprinting web](#12-whatweb--fingerprinting-web)
    - 1.3 [Wfuzz — fuzzing de rutas web](#13-wfuzz--fuzzing-de-rutas-web)
-   - 1.4 [Gobuster — fuerza bruta de directorios (+ vhost/subdominios)](#14-gobuster)
+   - 1.4 [Gobuster — fuerza bruta de directorios (+ vhost/subdominios)](#14-gobuster--fuerza-bruta-de-directorios--vhostsubdominios)
    - 1.5 [SearchSploit — buscar exploits](#15-searchsploit--buscar-exploits)
    - 1.6 [OS fingerprinting con ping (TTL)](#16-os-fingerprinting-con-ping-ttl)
    - 1.7 [Detectar firewall activo (puertos filtered / TTL variable)](#17-detectar-firewall-activo-puertos-filtered--ttl-variable)
 2. [Enumeración post-explotación](#2-enumeración-post-explotación)
    - 2.1 [Enumeración básica de Linux](#21-enumeración-básica-de-linux)
-   - 2.2 [Cheatsheet CLI — grep -i / bat / base64](#22-cheatsheet-cli)
-   - 2.3 [Escalada: sudo + node + path traversal → SUID bash](#23-escalada-sudo-node)
+   - 2.2 [Cheatsheet CLI — grep -i / bat / base64](#22-cheatsheet-cli--grep--i--bat--base64)
+   - 2.3 [Escalada: sudo + node + path traversal → SUID bash](#23-escalada-sudo--node--path-traversal--suid-bash)
    - 2.4 [Enumerar procesos y puertos con proc](#24-enumerar-procesos-y-puertos-con-proc)
 3. [Acceso / Transferencia / Cracking](#3-acceso--transferencia--cracking)
    - 3.1 [Servidor HTTP con Python](#31-servidor-http-con-python)
@@ -35,7 +35,7 @@ máquinas y pasa las notas en crudo; el agente las enriquece y documenta.
    - 3.4 [Hashcat — crackeo de hashes](#34-hashcat--crackeo-de-hashes)
 4. [Explotación web](#4-explotación-web)
    - 4.1 [Inyección de comandos (Command Injection)](#41-inyección-de-comandos-command-injection)
-   - 4.2 [Burp Suite + FoxyProxy (interceptar tráfico)](#42-burp-suite--foxyproxy)
+   - 4.2 [Burp Suite + FoxyProxy (interceptar tráfico)](#42-burp-suite--foxyproxy-interceptar-tráfico)
    - 4.3 [NoSQL injection (login Node.js)](#43-nosql-injection-login-nodejs)
    - 4.4 [Inyección en PDF](#44-inyección-en-pdf)
    - 4.5 [HackTricks (página de apoyo)](#45-hacktricks-página-de-apoyo)
@@ -44,7 +44,7 @@ máquinas y pasa las notas en crudo; el agente las enriquece y documenta.
 6. [Writeups (máquinas resueltas)](#6-writeups-máquinas-resueltas)
    - 6.1 [Escalada a root vía Docker y montar sda2](#61-escalada-a-root-vía-docker-y-montar-sda2)
    - 6.2 [Alert (HTB) — estrategia sxc](#62-alert-htb--estrategia-sxc)
-   - 6.3 [XSS → os.system RCE → SUID bash](#63-xss--osystem-rce--suid-bash)
+   - 6.3 [XSS → os.system RCE → SUID bash](#63-xss--ossystem-rce--suid-bash)
    - 6.4 [Sea (HTB) — dashboard root RCE](#64-sea-htb--dashboard-root-rce)
    - 6.5 [FTP anónimo (HTB) — flag desde archivo](#65-ftp-anónimo-htb--flag-desde-archivo)
    - 6.6 [Admirer (HTB) — Adminer + PYTHONPATH hijack → SUID bash](#66-admirer-htb--adminer--pythonpath-hijack--suid-bash)
@@ -59,28 +59,33 @@ máquinas y pasa las notas en crudo; el agente las enriquece y documenta.
    - 7.5 [Kerberoasting](#75-kerberoasting-getuserspns--john)
    - 7.6 [Acceso remoto (psexec.py)](#76-acceso-remoto--ejecución-psexecpy)
    - 7.7 [Envenenamiento de tránsito (Responder + NTLM relay)](#77-envenenamiento-de-tránsito-responder--ntlm-relay)
-   - 7.8 [IPv6 poisoning (mitm6)](#78-ipv6-poisoning-mitm6)
-   - 7.9 [SOCKS + proxychains (pivoting/SAM)](#79-socks--proxychains-pivotingsam)
-   - 7.10 [Shells remotos (psexec/wmiexec/evil-winrm)](#710-shells-remotos-psexecwmiexcevil-winrm)
+   - 7.8 [IPv6 poisoning (mitm6)](#78-ipv6-poisoning-con-mitm6)
+   - 7.9 [SOCKS + proxychains (pivoting/SAM)](#79-socks--proxychains-pivoting-y-dump-sam)
+   - 7.10 [Shells remotos (psexec/wmiexec/evil-winrm)](#710-shells-remotos-psexec--wmiexec--evil-winrm)
    - 7.11 [NTDS dump + pass-the-hash](#711-ntds-dump--pass-the-hash)
 8. [Flujo típico (cadena de herramientas)](#8-flujo-típico-cadena-de-herramientas)
 9. [Teclado — layout ES (CTF)](#9-teclado--layout-es-ctf)
-10. [Índice por tema (tecnicas y herramientas)](#10-indice-por-tema)
-11. [Recursos y cheatsheets externos](#11-recursos-y-cheatsheets-externos)
+10. [Recursos y cheatsheets externos](#10-recursos-y-cheatsheets-externos)
 
 ---
 
-## Clasificacion por fase
+## Maquinas (writeups)
 
-*recon / explotacion / escalamiento* — atajo por fase del pentest. Para cada técnica, el writeup real donde se usó.
-El índice por tema está en [§10](#10-indice-por-tema); el flujo lineal en [§8](#8-flujo-típico-cadena-de-herramientas).
+Indice de maquinas resueltas, en el orden de los apuntes ([§6](#6-writeups-máquinas-resueltas)):
 
-**Por tema** (indice [§10](#10-indice-por-tema)):
-- [Enumeracion de puertos](#101-enumeracion-de-puertos) · [Enumeracion web](#102-enumeracion-web) · [SMB, FTP, SSH](#103-smb-ftp-ssh)
-- [Escalada de privilegios en Linux](#104-escalada-de-privilegios-en-linux) · [Explotacion de vulnerabilidades](#105-explotacion-de-vulnerabilidades)
-- [Movimiento lateral y tuneles](#106-movimiento-lateral-y-tuneles) · [Windows y AD](#107-windows-y-active-directory) · [Contenedores y Docker](#108-contenedores-y-docker) · [Otros servicios y payloads](#109-otros-servicios-y-payloads)
+- [6.1 Escalada a root vía Docker y montar sda2](#61-escalada-a-root-vía-docker-y-montar-sda2)
+- [6.2 Alert (HTB) — estrategia sxc](#62-alert-htb--estrategia-sxc)
+- [6.3 XSS → os.system RCE → SUID bash](#63-xss--ossystem-rce--suid-bash)
+- [6.4 Sea (HTB) — dashboard root RCE](#64-sea-htb--dashboard-root-rce)
+- [6.5 FTP anónimo (HTB) — flag desde archivo](#65-ftp-anónimo-htb--flag-desde-archivo)
+- [6.6 Admirer (HTB) — Adminer + PYTHONPATH hijack → SUID bash](#66-admirer-htb--adminer--pythonpath-hijack--suid-bash)
+- [6.7 Analytics (eWPT) — Docker fingerprinting + fuzzing + proxies](#67-analytics-ewpt--docker-fingerprinting--fuzzing--proxies)
+- [6.8 Antique (HTB) — SNMP + telnet + DirtyPipe + chisel + CUPS](#68-antique-htb--snmp--telnet--dirtypipe--chisel--cups)
+- [6.9 Arctic (HTB) — ColdFusion JSP RCE + JuicyPotato (SeImpersonate)](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate)
 
-**Recursos externos**: [§11](#11-recursos-y-cheatsheets-externos) — PayloadsAllTheThings (payloads web por vulnerabilidad), InternalAllTheThings (AD/internal) y CVE Exploits.
+Cada writeup es una maquina completa con sus tecnicas: reconocimiento, explotacion y escalada.
+El flujo lineal de herramientas esta en [§8](#8-flujo-típico-cadena-de-herramientas);
+los recursos externos en [§10](#10-recursos-y-cheatsheets-externos).
 
 # 1. Reconocimiento
 - **Escaneo de puertos / servicios**: `nmap` (`--script http-enum`, `-sU` UDP top-ports) → [§6.6](#66-admirer-htb--adminer--pythonpath-hijack--suid-bash), [§6.8](#68-antique-htb--snmp--telnet--dirtypipe--chisel--cups)
@@ -94,7 +99,7 @@ El índice por tema está en [§10](#10-indice-por-tema); el flujo lineal en [§
 ### 2. Explotacion
 - **Web**:
   - Adminer + `LOAD DATA LOCAL INFILE` → [§6.6](#66-admirer-htb--adminer--pythonpath-hijack--suid-bash)
-  - XSS → `os.system` RCE → SUID bash → [§6.3](#63-xss--osystem-rce--suid-bash)
+  - XSS → `os.system` RCE → SUID bash → [§6.3](#63-xss--ossystem-rce--suid-bash)
   - Dashboard RCE (root) → [§6.4](#64-sea-htb--dashboard-root-rce)
   - ColdFusion (Adobe) RCE vía JSP (`msfvenom java/jsp_shell_reverse_tcp`) → [§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate)
   - Path traversal → [§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate)
@@ -112,11 +117,11 @@ El índice por tema está en [§10](#10-indice-por-tema); el flujo lineal en [§
 
 ### 3. Escalamiento de privilegios
 **Linux**
-- **SUID bash**: `os.system('chmod u+s /bin/bash')` → [§6.3](#63-xss--osystem-rce--suid-bash), [§6.6](#66-admirer-htb--adminer--pythonpath-hijack--suid-bash)
+- **SUID bash**: `os.system('chmod u+s /bin/bash')` → [§6.3](#63-xss--ossystem-rce--suid-bash), [§6.6](#66-admirer-htb--adminer--pythonpath-hijack--suid-bash)
 - **PYTHONPATH hijack** (sudo ejecuta script Python) → [§6.6](#66-admirer-htb--adminer--pythonpath-hijack--suid-bash)
 - **DirtyPipe (CVE-2022-0847)**: compilar con `gcc` en /tmp → [§6.8](#68-antique-htb--snmp--telnet--dirtypipe--chisel--cups)
 - **Montar sda2** (Docker → root) → [§6.1](#61-escalada-a-root-vía-docker-y-montar-sda2)
-- Básicos: `sudo -l`, enumeración Linux → [§2.1](#21-enumeración-básica-de-linux), [§2.3](#23-escalada-sudo-node)
+- Básicos: `sudo -l`, enumeración Linux → [§2.1](#21-enumeración-básica-de-linux), [§2.3](#23-escalada-sudo--node--path-traversal--suid-bash)
 - **Enumerar procesos/puertos con `/proc`** → [§2.4](#24-enumerar-procesos-y-puertos-con-proc)
 
 **Windows**
@@ -569,7 +574,7 @@ filtro. Desde node (root) escribes el SUID en bash y escalas.
 Tras la shell inicial, `/proc` deja ver qué proceso está detrás de cada puerto abierto sin
 instalar nada: identificas el binario/servicio, sacas su versión y saltas a `searchsploit`
 o a la búsqueda de CVE ([§1.5](#15-searchsploit--buscar-exploits),
-[§11.2](#112-qué-carpeta-usar-según-la-fase)).
+[§10.2](#102-qué-carpeta-usar-según-la-fase)).
 
 ### Leer la línea de comandos de un proceso
 `/proc/<PID>/cmdline` trae los argumentos **separados por NUL**, no por espacios:
@@ -612,7 +617,7 @@ contra el campo inode de `/proc/net/tcp` (y `tcp6`, `udp`).
 1. `ss -tulnp` o `/proc/<PID>/cmdline` → nombre del servicio y ruta del binario.
 2. Versión: `<binario> --version`, `dpkg -l | grep <servicio>`, banners con `curl`/`nc`.
 3. `searchsploit <servicio> <version>` ([§1.5](#15-searchsploit--buscar-exploits)) o
-   buscar CVE ([§11.2](#112-qué-carpeta-usar-según-la-fase)) → Exploit-DB,
+   buscar CVE ([§10.2](#102-qué-carpeta-usar-según-la-fase)) → Exploit-DB,
    nuclei templates, Metasploit.
 4. Antes de compilar, confirmar kernel/arquitectura con `uname -a` ([§6.7](#67-analytics-ewpt--docker-fingerprinting--fuzzing--proxies)).
 
@@ -1853,79 +1858,13 @@ showkey -a              # en consola pura
 - Para escribir contraseñas con símbolos raros en un one-liner, mejor
   `echo 'pass' | ...` o pegar con el portapapeles que teclearlas a ciegas.
 
-## 10. Indice por tema
-
-> Clasificacion por **tema / tecnica**: dado el tema que tienes enfrente, saltas a la
-> seccion del manual y al writeup real donde se uso. Vista por fase: [§0](#clasificacion-por-fase);
-> flujo lineal: [§8](#8-flujo-típico-cadena-de-herramientas).
-
-### 10.1 Enumeracion de puertos
-- `nmap`: escaneo basico [§1.1](#11-nmap--escaneo-de-puertos), `--script http-enum` [§6.6](#66-admirer-htb--adminer--pythonpath-hijack--suid-bash), `-sU --top-ports 100` (UDP) [§6.8](#68-antique-htb--snmp--telnet--dirtypipe--chisel--cups)
-- Puertos/servicios locales: `ss -tulnp`, `netstat -nat`, `lsof -i`, `fuser`, `/proc/<PID>/cmdline` → [§2.4](#24-enumerar-procesos-y-puertos-con-proc)
-- Captura ICMP: `tcpdump -i <if> icmp -n` → [§6.7](#67-analytics-ewpt--docker-fingerprinting--fuzzing--proxies)
-- OS por TTL con ping → [§1.6](#16-os-fingerprinting-con-ping-ttl); detectar firewall (filtered / TTL variable) → [§1.7](#17-detectar-firewall-activo-puertos-filtered--ttl-variable)
-
-### 10.2 Enumeracion web
-- `whatweb` [§1.2](#12-whatweb--fingerprinting-web), `wfuzz` rutas [§1.3](#13-wfuzz--fuzzing-de-rutas-web) y vhost/subdominios [§6.7](#67-analytics-ewpt--docker-fingerprinting--fuzzing--proxies), `gobuster` [§1.4](#14-gobuster), `searchsploit` [§1.5](#15-searchsploit--buscar-exploits)
-- Interceptar/analizar: Burp Suite + FoxyProxy [§4.2](#42-burp-suite--foxyproxy), HackTricks [§4.5](#45-hacktricks-página-de-apoyo)
-- Proxy de Burp en peticiones Python (`proxies=burp`) → [§6.7](#67-analytics-ewpt--docker-fingerprinting--fuzzing--proxies)
-- `Virtual Hosts`, `Hidden Parameters`, `API Key Leaks`, `Insecure Source Code Management` → [§11.2](#112-qué-carpeta-usar-según-la-fase)
-
-### 10.3 SMB, FTP, SSH
-- **SMB**: `crackmapexec`, `smbmap` [§7.1](#71-enumeración-smb-escaneo-de-máquinas-windows), `rpcclient` [§7.3](#73-enumeración-de-dominio-con-rpcclient), GPP/`gpp-decrypt` [§7.2](#72-group-policy-preferences-groupxml--gpp-decrypt)
-- **FTP**: anonimo, flag desde archivo → [§6.5](#65-ftp-anónimo-htb--flag-desde-archivo)
-- **SSH**: tuneles y reenvio de puertos `ssh -L` [§5.1](#51-túneles-y-reenvío-de-puertos-con-ssh); credenciales sacadas de `env` en el contenedor → [§6.7](#67-analytics-ewpt--docker-fingerprinting--fuzzing--proxies)
-- Cadena SMB/AD completa → [§7](#7-windows--active-directory)
-
-### 10.4 Escalada de privilegios en Linux
-- Enumeracion basica [§2.1](#21-enumeración-básica-de-linux); `sudo -l` → [§6.6](#66-admirer-htb--adminer--pythonpath-hijack--suid-bash)
-- sudo + node + path traversal → SUID bash [§2.3](#23-escalada-sudo-node)
-- SUID bash via `os.system('chmod u+s /bin/bash')` → [§6.3](#63-xss--osystem-rce--suid-bash), [§6.6](#66-admirer-htb--adminer--pythonpath-hijack--suid-bash)
-- PYTHONPATH hijack (sudo ejecuta script Python) → [§6.6](#66-admirer-htb--adminer--pythonpath-hijack--suid-bash)
-- DirtyPipe CVE-2022-0847, compilado con `gcc` en /tmp → [§6.8](#68-antique-htb--snmp--telnet--dirtypipe--chisel--cups)
-- Montar sda2 / Docker → root → [§6.1](#61-escalada-a-root-vía-docker-y-montar-sda2)
-- `uname -a` → version del kernel → buscar CVE/exploit → [§6.7](#67-analytics-ewpt--docker-fingerprinting--fuzzing--proxies), [§11.2](#112-qué-carpeta-usar-según-la-fase)
-
-### 10.5 Explotacion de vulnerabilidades
-- Inyeccion de comandos [§4.1](#41-inyección-de-comandos-command-injection), NoSQL (login Node.js) [§4.3](#43-nosql-injection-login-nodejs), inyeccion en PDF [§4.4](#44-inyección-en-pdf), XSS → `os.system` RCE [§6.3](#63-xss--osystem-rce--suid-bash)
-- Adminer + `LOAD DATA LOCAL INFILE` [§6.6](#66-admirer-htb--adminer--pythonpath-hijack--suid-bash); dashboard RCE [§6.4](#64-sea-htb--dashboard-root-rce)
-- ColdFusion (Adobe) RCE via JSP con `msfvenom` [§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate); path traversal [§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate); CUPS log injection [§6.8](#68-antique-htb--snmp--telnet--dirtypipe--chisel--cups)
-- Reverse shells: `bash -i >& /dev/tcp/...` [§6.8](#68-antique-htb--snmp--telnet--dirtypipe--chisel--cups), listener `nc`/`rlwrap nc` [§3.2](#32-listener-con-netcat--reverse-shell) y [§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate), upgrade a TTY [§3.3](#33-tratamiento-de-consola-upgrade-a-tty), `telnet exec` [§6.8](#68-antique-htb--snmp--telnet--dirtypipe--chisel--cups)
-- Buscar exploits: `searchsploit` [§1.5](#15-searchsploit--buscar-exploits), CVE Exploits / nuclei / Metasploit [§11.2](#112-qué-carpeta-usar-según-la-fase)
-- Cracking de hashes: `hashcat` [§3.4](#34-hashcat--crackeo-de-hashes), Crackstation [§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate)
-
-### 10.6 Movimiento lateral y tuneles
-- `chisel` (server/client, `R:4444:localhost:4444`) → [§6.8](#68-antique-htb--snmp--telnet--dirtypipe--chisel--cups)
-- `ssh -L` [§5.1](#51-túneles-y-reenvío-de-puertos-con-ssh); SOCKS + `proxychains` [§7.9](#79-socks--proxychains-pivotingsam)
-- `psexec.py` [§7.6](#76-acceso-remoto--ejecución-psexecpy), `wmiexec`/`evil-winrm` [§7.10](#710-shells-remotos-psexecwmiexcevil-winrm), pass-the-hash [§7.11](#711-ntds-dump--pass-the-hash)
-- Responder + NTLM relay [§7.7](#77-envenenamiento-de-tránsito-responder--ntlm-relay); IPv6 poisoning con mitm6 [§7.8](#78-ipv6-poisoning-mitm6)
-- Transferencia de archivos: `python3 -m http.server` [§3.1](#31-servidor-http-con-python) y [§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate), `certutil` [§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate), `wget` [§6.8](#68-antique-htb--snmp--telnet--dirtypipe--chisel--cups)
-
-### 10.7 Windows y Active Directory
-- `whoami /priv`, `cd C:\`, `dir /r /s user.txt` → [§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate)
-- SeImpersonatePrivilege + JuicyPotato (`JP.exe`), `nc.exe` eternallybored → [§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate)
-- GPP [§7.2](#72-group-policy-preferences-groupxml--gpp-decrypt), AS-REP roasting [§7.4](#74-as-rep-roasting-y-enumeración-de-usuarios-sin-contraseña), Kerberoasting [§7.5](#75-kerberoasting-getuserspns--john), NTDS dump [§7.11](#711-ntds-dump--pass-the-hash)
-- Cadena completa → [§7](#7-windows--active-directory); repo hermano InternalAllTheThings → [§11](#11-recursos-y-cheatsheets-externos)
-
-### 10.8 Contenedores y Docker
-- Deteccion: `hostname`, `ip a`, `env` (credenciales), codename/hits → [§6.7](#67-analytics-ewpt--docker-fingerprinting--fuzzing--proxies)
-- Escalar montando sda2 → root → [§6.1](#61-escalada-a-root-vía-docker-y-montar-sda2)
-- Caveat PID namespace en `/proc` → [§2.4](#24-enumerar-procesos-y-puertos-con-proc)
-
-### 10.9 Otros servicios y payloads
-- SNMP: `snmpwalk -c public -v2c`, `snmp-mibs-downloader`, hex con `xxd -ps -r` → [§6.8](#68-antique-htb--snmp--telnet--dirtypipe--chisel--cups)
-- `msfvenom` payload JSP `java/jsp_shell_reverse_tcp` → [§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate)
-- `python3 -m http.server` como callback → [§6.6](#66-admirer-htb--adminer--pythonpath-hijack--suid-bash)
-- Catalogo de payloads por vulnerabilidad → [§11](#11-recursos-y-cheatsheets-externos)
-- Writeups completos por maquina → [§6](#6-writeups-máquinas-resueltas)
-
-## 11. Recursos y cheatsheets externos
+## 10. Recursos y cheatsheets externos
 
 > Referencias de consulta: solo equipos/redes propias o laboratorios autorizados.
-> Complementan los índices [§0](#clasificacion-por-fase) (por fase) y
-> [§10](#10-indice-por-tema) (por tema).
+> Complementan los writeups por maquina ([§0](#maquinas-writeups),
+> [§6](#6-writeups-máquinas-resueltas)).
 
-### 11.1 PayloadsAllTheThings (swisskyrepo)
+### 10.1 PayloadsAllTheThings (swisskyrepo)
 - **Repo**: https://github.com/swisskyrepo/PayloadsAllTheThings
 - **Versión web**: https://swisskyrepo.github.io/PayloadsAllTheThings/
 - **Qué es**: lista de payloads y bypasses para **Web Application Security**, organizada
@@ -1935,9 +1874,9 @@ showkey -a              # en consola pura
 - **Repos hermanos** de la familia *AllTheThings*: **InternalAllTheThings** (Active
   Directory e Internal Pentest Cheatsheets) y **HardwareAllTheThings** (hardware/IoT).
 
-### 11.2 Qué carpeta usar según la fase
+### 10.2 Qué carpeta usar según la fase
 
-**Reconocimiento** ([§0](#clasificacion-por-fase), [§1](#1-reconocimiento))
+**Reconocimiento** ([§1](#1-reconocimiento), [§6](#6-writeups-máquinas-resueltas))
 - `Methodology and Resources`, `Virtual Hosts` (→ fuzzing vhost con wfuzz,
   [§6.7](#67-analytics-ewpt--docker-fingerprinting--fuzzing--proxies)), `Hidden Parameters`,
   `API Key Leaks`, `Insecure Source Code Management`, `Insecure Management Interface`,
@@ -1947,7 +1886,7 @@ showkey -a              # en consola pura
 - `Command Injection` → inyección de comandos ([§4.1](#41-inyección-de-comandos-command-injection))
   y reverse shells ([§6.8](#68-antique-htb--snmp--telnet--dirtypipe--chisel--cups))
 - `NoSQL Injection` → login Node.js ([§4.3](#43-nosql-injection-login-nodejs))
-- `XSS Injection` → XSS → `os.system` RCE ([§6.3](#63-xss--osystem-rce--suid-bash))
+- `XSS Injection` → XSS → `os.system` RCE ([§6.3](#63-xss--ossystem-rce--suid-bash))
 - `Directory Traversal`, `File Inclusion`, `Client Side Path Traversal` → path traversal
   ([§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate))
 - `Upload Insecure Files` → subida del `shell.jsp` en ColdFusion ([§6.9](#69-arctic-htb--coldfusion-jsp-rce--juicypotato-seimpersonate))
@@ -1957,7 +1896,7 @@ showkey -a              # en consola pura
   `Request Smuggling`, `CRLF Injection`, `Prototype Pollution`, `CSV Injection`, `Zip Slip`,
   `Web Cache Deception`, `Race Condition`, `Business Logic Errors`, `CORS Misconfiguration`.
 
-**Escalamiento / CVE** ([§0](#clasificacion-por-fase))
+**Escalamiento / CVE** ([§6](#6-writeups-máquinas-resueltas))
 - `CVE Exploits`: resumen de los CVEs grandes de los últimos 15 años + herramientas
   (Trickest CVE repo, Nuclei templates, Metasploit Framework, cvedetails.com). Cubre
   EternalBlue (CVE-2017-0144), Apache Struts 2 (CVE-2017-5638), Drupalgeddon 2
@@ -1974,12 +1913,12 @@ showkey -a              # en consola pura
   [§7.5](#75-kerberoasting-getuserspns--john), pivoting, etc.).
 - De PayloadsAllTheThings aplican también `Java RMI` e `Insecure Deserialization`.
 
-### 11.3 Cómo usarlo en una máquina
-1. Identifica la fase y la tecnología ([§0](#clasificacion-por-fase),
+### 10.3 Cómo usarlo en una máquina
+1. Identifica la maquina y la tecnologia ([§0](#maquinas-writeups),
    [§8](#8-flujo-típico-cadena-de-herramientas)).
 2. Busca la carpeta del repo por nombre de vulnerabilidad o servicio.
 3. En su `README.md` están descripción y payloads; `Intruder/` trae las wordlists para
-   Burp ([§4.2](#42-burp-suite--foxyproxy)).
+   Burp ([§4.2](#42-burp-suite--foxyproxy-interceptar-tráfico)).
 4. Contrasta con el writeup propio (§6.x) donde ya se usó esa técnica en una máquina real:
    el repo da el catálogo de payloads, tus apuntes dan el contexto de cuándo funcionó.
 
