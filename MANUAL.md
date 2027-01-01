@@ -23,6 +23,7 @@ máquinas y pasa las notas en crudo; el agente las enriquece y documenta.
    - 1.5 [SearchSploit — buscar exploits](#15-searchsploit--buscar-exploits)
    - 1.6 [OS fingerprinting con ping (TTL)](#16-os-fingerprinting-con-ping-ttl)
    - 1.7 [Detectar firewall activo (puertos filtered / TTL variable)](#17-detectar-firewall-activo-puertos-filtered--ttl-variable)
+   - 1.8 [Desofuscar JS de una API con js-beautify](#18-desofuscar-js-de-una-api-con-js-beautify)
 2. [Enumeración post-explotación](#2-enumeración-post-explotación)
    - 2.1 [Enumeración básica de Linux](#21-enumeración-básica-de-linux)
    - 2.2 [Cheatsheet CLI — grep -i / bat / base64](#22-cheatsheet-cli--grep--i--bat--base64)
@@ -422,6 +423,56 @@ entre muestras indica un dispositivo intermedio que altera el paquete.
 > distintas (ECMP), por NAT o simplemente por pérdida de paquetes. Confirma
 > siempre con `nmap -O` (OS detection) y escaneos direccionales antes de
 > concluir que hay firewall.
+
+---
+
+## 1.8 Desofuscar JS de una API con js-beautify
+
+Muchas apps web sirven el JavaScript **minificado u ofuscado** (todo en una linea, nombres
+de variables sin sentido, strings empaquetados). Antes de buscar endpoints, claves API o
+logica de validacion en ese codigo, se le da formato legible.
+
+### Comando base
+```bash
+curl -s https://<dominio>/api/<ruta>/app.js | js-beautify
+```
+- `curl -s` → modo silencioso (sin barra de progreso, para que por el pipe pase solo el JS).
+- `js-beautify` → reformatea JS/JSON/CSS/HTML y lo escupe por stdout; **no modifica** el
+  archivo remoto ni el original.
+
+Guardar el resultado y trabajar sobre el:
+```bash
+curl -s https://<dominio>/api/<ruta>/app.js | js-beautify > app.beauty.js
+grep -nE 'api|token|key|endpoint|secret|admin' app.beauty.js
+```
+
+### Instalacion y opciones
+```bash
+npm install -g js-beautify     # CLI: js-beautify / css-beautify / html-beautify
+npx js-beautify app.js         # sin instalar global
+pip install jsbeautifier       # alternativa Python: jsbeautifier.beautify()
+```
+Utiles: `js-beautify -i app.js -o app.beauty.js`, `-s 2` (indentacion), `-w 80`
+(ancho de linea), `-t` (tabs). Tambien acepta entrada por stdin, por eso funciona el pipe.
+
+### Que buscar tras el beautify
+- Endpoints / rutas escondidas → alimentan `wfuzz` ([§1.3](#13-wfuzz--fuzzing-de-rutas-web))
+  y `gobuster` ([§1.4](#14-gobuster--fuerza-bruta-de-directorios--vhostsubdominios)).
+- Claves API, tokens y secretos embebidos (carpeta `API Key Leaks` en
+  [§10.2](#102-qué-carpeta-usar-según-la-fase)).
+- Logica de validacion del lado cliente, parametros ocultos, firmas de peticiones.
+- Comentarios y sourcemaps (`.js.map`), que a veces dejan el codigo original completo.
+
+### Caveats
+- **Beautify no es desofuscar del todo**: si hay ofuscacion real (`eval`, array de
+  strings, control-flow flattening, packer), `js-beautify` solo ordena; hara falta un
+  desofuscador (`de4js`, `javascript-deobfuscator`) o ejecutarlo en DevTools/sandbox.
+- Es **analisis pasivo** de codigo que el servidor ya entrega: no genera peticiones nuevas
+  mas alla del GET del propio `.js`. Solo en equipos/redes propias o autorizadas.
+- Un CDN puede servir distinto segun `User-Agent` o con `Content-Encoding`: si el JS sale
+  vacio o raro, revisar cabeceras con `curl -s -D -` y probar `curl --compressed`.
+- Si el recurso esta detrás de auth, `curl` necesitara las cookies/token de la sesion
+  (mismo flujo que al interceptar con Burp, [§4.2](#42-burp-suite--foxyproxy-interceptar-tráfico)).
 
 ---
 

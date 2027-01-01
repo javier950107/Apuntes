@@ -491,3 +491,7 @@ hola en este repo hay cosas que nos ayuden https://github.com/swisskyrepo/payloa
 ## /proc cmdline — nota cruda
 
 para poder inspeccionar en la maquina se puede hacer un /proc/<num-random>/cmdline y se puedne obtener procesos que tengan el puerto abierto para poder buscar exploits . eso tambien va para los apuntes
+
+## js-beautify — nota cruda
+
+En mis apuntes de hack agrega esta cosa que descubrí la ofuscación de archivos web con curl -s <api con el .js> | js-beautify
