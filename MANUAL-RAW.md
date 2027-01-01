@@ -495,3 +495,7 @@ para poder inspeccionar en la maquina se puede hacer un /proc/<num-random>/cmdli
 ## js-beautify — nota cruda
 
 En mis apuntes de hack agrega esta cosa que descubrí la ofuscación de archivos web con curl -s <api con el .js> | js-beautify
+
+## Burp command injection — nota cruda
+
+También aprendimos que se pueden inyectar comandos en burpsuit con &(whoami) si encontramos la api correcta
